@@ -7,6 +7,7 @@ import {
 } from 'node:crypto';
 import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { auditRows } from './audit-rows.mjs';
 import { writePrivateJson } from './security.mjs';
 import { canonical, digest, fingerprint, signedEnvelope } from './evidence.mjs';
 import {
@@ -127,9 +128,7 @@ export class RuntimeStore {
       // Refuse to extend a damaged history. Authentication of historical heads requires a pinned export.
       let previousHash = '0'.repeat(64),
         sequence = 0;
-      for (const row of this.db
-        .prepare('SELECT * FROM events ORDER BY sequence')
-        .iterate()) {
+      for (const row of auditRows(this.db)) {
         const event = JSON.parse(row.body);
         must(
           event.sequence === ++sequence &&

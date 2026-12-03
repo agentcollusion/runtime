@@ -45,6 +45,7 @@ const expected = [
   'examples/text-job.json',
   'examples/vscode/tasks.json',
   'src/a2a.mjs',
+  'src/audit-rows.mjs',
   'src/client.mjs',
   'src/errors.mjs',
   'src/evidence.mjs',
