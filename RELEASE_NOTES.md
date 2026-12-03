@@ -1,4 +1,12 @@
-# Runtime 0.1.0-beta.8
+# Runtime 0.1.0-beta.8.1
+
+Runtime verifies the stored audit history in bounded pages at startup. This
+avoids a SQLite statement lifetime failure observed with early Node.js 22
+versions. Audit sequence and digest checks apply to every event.
+
+For uncertain tool calls, see the [lost tool reply recovery guide](https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8/runtime-beta8-lost-tool-reply.md).
+
+## Runtime 0.1.0-beta.8
 
 Run a real text job using your authenticated Codex and/or Claude CLIs. The new
 `agentcollusion run` command connects two separate workers through scoped

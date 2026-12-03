@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
@@ -11,7 +11,10 @@ const review=prompt.includes('JOB AND DRAFT DATA:\n');
 const marker=review?'JOB AND DRAFT DATA:\n':'JOB AND PREVIOUS REVIEW DATA:\n';
 const input=JSON.parse(prompt.split(marker)[1]);
 if(input.job.context.fixture==='hang') {
-  await writeFile(path.join(path.dirname(process.cwd()),'provider-ready.json'),JSON.stringify({pid:process.pid}));
+  const ready=path.join(path.dirname(process.cwd()),'provider-ready.json');
+  const temporary=ready+'.'+process.pid+'.tmp';
+  await writeFile(temporary,JSON.stringify({pid:process.pid}),{flag:'wx'});
+  await rename(temporary,ready);
   setInterval(()=>{},1000);
   await new Promise(()=>{});
 }
