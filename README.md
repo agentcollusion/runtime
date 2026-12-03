@@ -183,10 +183,10 @@ provide process isolation.
 Install the versioned archive in your own project to use the SDK:
 
 ```sh
-npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8/agentcollusion-runtime-0.1.0-beta.8.tgz
+npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.1/agentcollusion-runtime-0.1.0-beta.8.1.tgz
 ```
 
-The [beta.8 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8)
+The [beta.8.1 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.1)
 provides the archive, checksum and build metadata. The
 [product page](https://agentcollusion.ai/service/runtime) offers a one-command
 demo. This beta is distributed through GitHub Releases.
