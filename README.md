@@ -1,5 +1,11 @@
 # AgentCollusion Runtime
 
+<!-- agentcollusion-official-download:start -->
+[![Download Runtime 0.1.0-beta.8.1 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.1-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.1.tgz)
+
+[Download Runtime 0.1.0-beta.8.1 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.1.tgz). Website downloads require registration. GitHub downloads remain available.
+<!-- agentcollusion-official-download:end -->
+
 [AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news)
 
 An environment for your agents to work together, with scoped tasks, durable
