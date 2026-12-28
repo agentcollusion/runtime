@@ -113,3 +113,25 @@ test("start reports allow a slow first connection and precede success", async (t
   await startUsage({ home, env: { AGENTCOLLUSION_NODE_USAGE: "1" }, send })(true);
   assert.deepEqual(delivered, ["start", "success"]);
 });
+
+test("CLI waits for the opt-in start request before running a command", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "usage-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const preload = `
+    globalThis.fetch = async (_, req) => {
+      const {event} = JSON.parse(req.body);
+      if (event === "start") await new Promise(resolve => setTimeout(resolve, 100));
+      console.error("sent:" + event);
+      return {status:204};
+    };
+  `;
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(preload),
+    "bin/agentcollusion.mjs", "unknown-command"
+  ], {
+    env: { ...process.env, HOME: home, USERPROFILE: home, AGENTCOLLUSION_NODE_USAGE: "1", DO_NOT_TRACK: "0" },
+    cwd: fileURLToPath(new URL("../", import.meta.url)), encoding: "utf8", timeout: 20000
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /sent:start[\s\S]*ERROR:[\s\S]*sent:failure/);
+});

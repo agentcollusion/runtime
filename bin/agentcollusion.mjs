@@ -136,6 +136,8 @@ async function main() {
     return;
   }
   finishUsage = startUsage();
+  // Synchronous host setup can block the event loop past the request timeout.
+  if (finishUsage) await finishUsage.started;
   if (positionals.length > 4)
     throw new Error('Unexpected positional arguments. Use --help.');
   const need = (key) => {

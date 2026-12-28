@@ -1,4 +1,11 @@
-# Runtime 0.1.0-beta.8.2
+# Runtime 0.1.0-beta.8.3
+
+Opted-in commands now wait for the start report before synchronous work can
+block its delivery. The timeout remains 1500 ms per request. Reporting errors
+do not change command execution or its exit status. Reporting stays off by default.
+[Usage settings and privacy](https://github.com/agentcollusion/runtime/blob/v0.1.0-beta.8.3/README.md#optional-cli-usage-reporting)
+
+## Runtime 0.1.0-beta.8.2
 
 This release adds optional CLI usage reporting. It is off by default. Set
 `AGENTCOLLUSION_NODE_USAGE=1` to share starts and outcomes under a random

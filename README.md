@@ -1,9 +1,9 @@
 # AgentCollusion Runtime
 
 <!-- agentcollusion-official-download:start -->
-[![Download Runtime 0.1.0-beta.8.2 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.2-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.2.tgz)
+[![Download Runtime 0.1.0-beta.8.3 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.3-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.3.tgz)
 
-[Download Runtime 0.1.0-beta.8.2 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.2.tgz). Website downloads require registration. GitHub downloads remain available.
+[Download Runtime 0.1.0-beta.8.3 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.3.tgz). Website downloads require registration. GitHub downloads remain available.
 <!-- agentcollusion-official-download:end -->
 
 [AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news) · [AgentCollusion 日本語公式サイト](https://agentcollusion.ai/?lang=ja)
@@ -191,10 +191,10 @@ provide process isolation.
 Install the versioned archive in your own project to use the SDK:
 
 ```sh
-npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.2/agentcollusion-runtime-0.1.0-beta.8.2.tgz
+npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.3/agentcollusion-runtime-0.1.0-beta.8.3.tgz
 ```
 
-The [beta.8.2 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.2)
+The [beta.8.3 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.3)
 provides the archive, checksum and build metadata. The
 [product page](https://agentcollusion.ai/service/runtime) offers a one-command
 demo. This beta is distributed through GitHub Releases.
@@ -464,6 +464,8 @@ Each measured invocation attempts two HTTPS POSTs to
 The reports omit command names, arguments, input, results, URLs and credentials.
 Like other network requests, the connection exposes the source IP to the service.
 Delivery is best effort with a 1500 ms timeout per request and no retries.
+When opted in, the CLI waits for the start request to finish or time out before
+running the command. A reporting error does not prevent command execution.
 The identifier is stored in `~/.agentcollusion-node_cli-usage-v1` and replaced
 on the first opted-in use after 90 days. Delete this file to reset the identifier.
 A shared home directory counts as one installation. A missing report cannot

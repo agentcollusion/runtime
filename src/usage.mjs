@@ -50,10 +50,12 @@ export function startUsage({
       }
     }
     const started = emit("start");
-    return async (ok) => {
+    const finish = async (ok) => {
       await started;
       await emit(ok ? "success" : "failure");
     };
+    finish.started = started;
+    return finish;
   } catch {
     /* Skip measurement if private local storage is unavailable. */
   }
