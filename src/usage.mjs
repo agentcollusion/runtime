@@ -42,7 +42,7 @@ export function startUsage({
           credentials: "omit",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ product, visitor, event, consent: "v1" }),
-          signal: AbortSignal.timeout(450),
+          signal: AbortSignal.timeout(1500),
         });
         if (response.status !== 204) await response.body?.cancel();
       } catch {

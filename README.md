@@ -463,7 +463,7 @@ Each measured invocation attempts two HTTPS POSTs to
 `start` followed by `success` or `failure`. Success means exit code zero, including normal shutdown of a running host.
 The reports omit command names, arguments, input, results, URLs and credentials.
 Like other network requests, the connection exposes the source IP to the service.
-Delivery is best effort with a 450 ms timeout per request and no retries.
+Delivery is best effort with a 1500 ms timeout per request and no retries.
 The identifier is stored in `~/.agentcollusion-node_cli-usage-v1` and replaced
 on the first opted-in use after 90 days. Delete this file to reset the identifier.
 A shared home directory counts as one installation. A missing report cannot

@@ -98,3 +98,18 @@ test("CLI emits no values from input and preserves output on transport errors", 
   );
   assert.ok(!JSON.stringify(reports(enabled)).includes("private-test"));
 });
+
+test("start reports allow a slow first connection and precede success", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "usage-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const delivered = [];
+  const send = async (_, { body, signal }) => {
+    const { event } = JSON.parse(body);
+    if (event === "start") await new Promise((resolve) => setTimeout(resolve, 600));
+    signal.throwIfAborted();
+    delivered.push(event);
+    return { status: 204 };
+  };
+  await startUsage({ home, env: { AGENTCOLLUSION_NODE_USAGE: "1" }, send })(true);
+  assert.deepEqual(delivered, ["start", "success"]);
+});
