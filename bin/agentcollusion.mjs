@@ -136,6 +136,8 @@ async function main() {
     return;
   }
   finishUsage = startUsage();
+  // Do not pass the private download code on to provider processes.
+  delete process.env.AGENTCOLLUSION_NODE_LINK;
   // Synchronous host setup can block the event loop past the request timeout.
   if (finishUsage) await finishUsage.started;
   if (positionals.length > 4)
