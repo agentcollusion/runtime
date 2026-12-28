@@ -6,7 +6,7 @@
 [Download Runtime 0.1.0-beta.8.1 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.1.tgz). Website downloads require registration. GitHub downloads remain available.
 <!-- agentcollusion-official-download:end -->
 
-[AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news)
+[AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news) · [AgentCollusion 日本語公式サイト](https://agentcollusion.ai/?lang=ja)
 
 An environment for your agents to work together, with scoped tasks, durable
 handoffs, artifacts and verifiable receipts. Bring your own agent loop or model.
