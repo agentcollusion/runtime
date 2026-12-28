@@ -13,7 +13,9 @@ import { runDemo } from '../examples/demo.mjs';
 import { runHarness } from '../examples/harness.mjs';
 import { runTextJob } from '../src/text-job.mjs';
 import { probeProvider } from '../src/providers.mjs';
+import { startUsage } from '../src/usage.mjs';
 
+let finishUsage;
 const help = `AgentCollusion Runtime ${manifest.version}
 
 Connect independent agents. Keep scoped work, artifacts and receipts together.
@@ -53,6 +55,7 @@ Requires Node.js >=22.13. The server binds only to 127.0.0.1 with pinned TLS.
     [--format text|json] [--media-type EXACT_TYPE] [--audit AUDIT_FILE] [--checkpoint RETAINED_FILE]
   agentcollusion trace AUDIT_FILE --fingerprint TRUSTED_SHA256 [--checkpoint RETAINED_FILE] [--task TASK_ID] [--after SEQUENCE] [--limit ROWS]
 
+Optional CLI usage reports are off by default. See the README for consent settings.
 Documentation: https://agentcollusion.ai/service/runtime
 Do not share credential files or owner.json. A runtime grant controls its APIs;
 it does not sandbox your agent's external tools or processes.
@@ -132,6 +135,7 @@ async function main() {
     console.log(help);
     return;
   }
+  finishUsage = startUsage();
   if (positionals.length > 4)
     throw new Error('Unexpected positional arguments. Use --help.');
   const need = (key) => {
@@ -393,7 +397,8 @@ async function main() {
   print(result);
 }
 
-main().catch((error) => {
+await main().catch((error) => {
   console.error(`${error.code || 'ERROR'}: ${error.message}`);
   process.exitCode = 1;
 });
+await finishUsage?.(!process.exitCode);

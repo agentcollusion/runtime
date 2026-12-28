@@ -55,6 +55,7 @@ const expected = [
   'src/tool-runner.mjs',
   'src/trace.mjs',
   'src/worker.mjs',
+  'src/usage.mjs',
   'src/owned-process.mjs',
   'src/providers.mjs',
   'src/text-job.mjs',

@@ -1,4 +1,13 @@
-# Runtime 0.1.0-beta.8.1
+# Runtime 0.1.0-beta.8.2
+
+This release adds optional CLI usage reporting. It is off by default. Set
+`AGENTCOLLUSION_NODE_USAGE=1` to share starts and outcomes under a random
+90-day identifier, or unset it to stop. `DO_NOT_TRACK=1` overrides opt-in.
+Reports omit command names, arguments, input, results and credentials.
+See [the reporting guide](https://github.com/agentcollusion/runtime/blob/v0.1.0-beta.8.2/README.md#optional-cli-usage-reporting)
+for retention, timeouts and reset instructions.
+
+## Runtime 0.1.0-beta.8.1
 
 Runtime verifies the stored audit history in bounded pages at startup. This
 avoids a SQLite statement lifetime failure observed with early Node.js 22

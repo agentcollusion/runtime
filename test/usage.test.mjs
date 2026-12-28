@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { startUsage } from "../src/usage.mjs";
+
+test("usage requires exact consent, rotates by day 90 and survives failure", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "usage-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const reports = [];
+  const send = async (url, options) => {
+    reports.push({ url, options });
+    throw new Error("offline");
+  };
+  for (const env of [
+    {},
+    { AGENTCOLLUSION_NODE_USAGE: "true" },
+    { AGENTCOLLUSION_NODE_USAGE: "1", DO_NOT_TRACK: "1" },
+  ]) {
+    assert.equal(startUsage({ env, home, send }), undefined);
+  }
+  assert.equal(reports.length, 0);
+  assert.deepEqual(readdirSync(home), []);
+  const config = { env: { AGENTCOLLUSION_NODE_USAGE: "1", SECRET: "never-sent" }, home, send };
+  await startUsage(config)(true);
+  await startUsage(config)(false);
+  await startUsage({ ...config, now: Date.now() + 91 * 86400000 })(true);
+  const bodies = reports.map(({ url, options }) => {
+    assert.equal(url, "https://agentcollusion.ai/downloads/usage");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.method, "POST");
+    assert.equal(options.credentials, "omit");
+    assert.deepEqual(options.headers, { "Content-Type": "application/json" });
+    const payload = JSON.parse(options.body);
+    assert.deepEqual(Object.keys(payload).sort(), ["consent", "event", "product", "visitor"]);
+    assert.equal(payload.product, "node_cli");
+    assert.equal(payload.consent, "v1");
+    assert.match(payload.visitor, /^[0-9a-f]{32}$/);
+    return payload;
+  });
+  assert.deepEqual(
+    bodies.map((x) => x.event),
+    ["start", "success", "start", "failure", "start", "success"],
+  );
+  assert.equal(bodies[0].visitor, bodies[3].visitor);
+  assert.notEqual(bodies[0].visitor, bodies[4].visitor);
+  writeFileSync(join(home, readdirSync(home)[0]), "invalid");
+  assert.equal(startUsage(config), undefined);
+  assert.equal(reports.length, 6);
+});
+
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+test("CLI emits no values from input and preserves output on transport errors", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "usage-test-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const preload =
+    "globalThis.fetch = async (_, req) => { process.stderr.write('REPORT ' + req.body + '\\n'); throw Error('offline'); };";
+  const run = (opt, args) =>
+    spawnSync(
+      process.execPath,
+      [
+        "--import",
+        "data:text/javascript," + encodeURIComponent(preload),
+        "bin/agentcollusion.mjs",
+        ...args,
+      ],
+      {
+        env: {
+          ...process.env,
+          HOME: home,
+          USERPROFILE: home,
+          AGENTCOLLUSION_NODE_USAGE: opt,
+          DO_NOT_TRACK: "0",
+        },
+        cwd: fileURLToPath(new URL("../", import.meta.url)),
+        encoding: "utf8",
+        timeout: 20000,
+      },
+    );
+  const reports = (run) =>
+    run.stderr
+      .split("\n")
+      .filter((s) => s.startsWith("REPORT "))
+      .map((s) => JSON.parse(s.slice(7)));
+  const args = ["info", "--config", "private-test-missing.json"];
+  const disabled = run("0", args);
+  assert.deepEqual(reports(disabled), []);
+  assert.deepEqual(reports(run("1", ["--help"])), []);
+  const enabled = run("1", args);
+  assert.equal(enabled.status, disabled.status);
+  assert.equal(enabled.stdout, disabled.stdout);
+  assert.deepEqual(
+    reports(enabled).map((r) => r.event),
+    ["start", "failure"],
+  );
+  assert.ok(!JSON.stringify(reports(enabled)).includes("private-test"));
+});

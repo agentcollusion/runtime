@@ -1,9 +1,9 @@
 # AgentCollusion Runtime
 
 <!-- agentcollusion-official-download:start -->
-[![Download Runtime 0.1.0-beta.8.1 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.1-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.1.tgz)
+[![Download Runtime 0.1.0-beta.8.2 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.2-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.2.tgz)
 
-[Download Runtime 0.1.0-beta.8.1 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.1.tgz). Website downloads require registration. GitHub downloads remain available.
+[Download Runtime 0.1.0-beta.8.2 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.2.tgz). Website downloads require registration. GitHub downloads remain available.
 <!-- agentcollusion-official-download:end -->
 
 [AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news) · [AgentCollusion 日本語公式サイト](https://agentcollusion.ai/?lang=ja)
@@ -191,10 +191,10 @@ provide process isolation.
 Install the versioned archive in your own project to use the SDK:
 
 ```sh
-npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.1/agentcollusion-runtime-0.1.0-beta.8.1.tgz
+npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.2/agentcollusion-runtime-0.1.0-beta.8.2.tgz
 ```
 
-The [beta.8.1 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.1)
+The [beta.8.2 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.2)
 provides the archive, checksum and build metadata. The
 [product page](https://agentcollusion.ai/service/runtime) offers a one-command
 demo. This beta is distributed through GitHub Releases.
@@ -447,9 +447,32 @@ threat model, privacy fields and resource limits in [SECURITY.md](SECURITY.md).
 
 The server uses Node built-ins and the pinned `selfsigned` package to generate its
 local TLS certificate. Its certificate is trusted only by configured clients;
-the host installs no system certificate authority. No telemetry or postinstall
-hook is included. The Runtime transport is custom. The opt-in outbound A2A
+the host installs no system certificate authority. Usage reporting is off by default.
+There is no postinstall hook. The Runtime transport is custom. The opt-in outbound A2A
 binding above covers one operation; MCP is not supported.
+
+## Optional CLI usage reporting
+
+Reporting is off by default. To opt in, set `AGENTCOLLUSION_NODE_USAGE=1` for this CLI in
+your environment. Unset the variable or set it to `0` to stop. `DO_NOT_TRACK=1`
+overrides opt-in. Help output never initiates reports.
+
+Each measured invocation attempts two HTTPS POSTs to
+`https://agentcollusion.ai/downloads/usage`. Each body contains the product
+`node_cli`, consent version `v1`, a random 32-hex-character identifier and
+`start` followed by `success` or `failure`. Success means exit code zero, including normal shutdown of a running host.
+The reports omit command names, arguments, input, results, URLs and credentials.
+Like other network requests, the connection exposes the source IP to the service.
+Delivery is best effort with a 450 ms timeout per request and no retries.
+The identifier is stored in `~/.agentcollusion-node_cli-usage-v1` and replaced
+on the first opted-in use after 90 days. Delete this file to reset the identifier.
+A shared home directory counts as one installation. A missing report cannot
+establish that a user stopped working.
+The service keeps the first observation of each event per ID per UTC day for a
+90-day window, with cleanup on subsequent traffic. The CLI does not read your
+website registration information. SDK imports never initiate reports.
+
+## License
 
 Software in this package is [MIT licensed](LICENSE). AgentCollusion trademarks,
 website source, research and artwork are outside that grant. Send questions and
