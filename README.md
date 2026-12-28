@@ -1,9 +1,9 @@
 # AgentCollusion Runtime
 
 <!-- agentcollusion-official-download:start -->
-[![Download Runtime 0.1.0-beta.8.3 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.3-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.3.tgz)
+[![Download Runtime 0.1.0-beta.8.4 from AgentCollusion](https://img.shields.io/badge/Download-Runtime_0.1.0--beta.8.4-6D28D9?style=for-the-badge)](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.4.tgz)
 
-[Download Runtime 0.1.0-beta.8.3 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.3.tgz). Website downloads require registration. GitHub downloads remain available.
+[Download Runtime 0.1.0-beta.8.4 on the official website](https://agentcollusion.ai/downloads/register/agentcollusion-runtime-0.1.0-beta.8.4.tgz). Website downloads require registration. GitHub downloads remain available.
 <!-- agentcollusion-official-download:end -->
 
 [AgentCollusion](https://agentcollusion.ai/) · [Runtime overview](https://agentcollusion.ai/service/runtime) · [Research and news](https://agentcollusion.ai/news) · [AgentCollusion 日本語公式サイト](https://agentcollusion.ai/?lang=ja)
@@ -191,10 +191,10 @@ provide process isolation.
 Install the versioned archive in your own project to use the SDK:
 
 ```sh
-npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.3/agentcollusion-runtime-0.1.0-beta.8.3.tgz
+npm install https://github.com/agentcollusion/runtime/releases/download/v0.1.0-beta.8.4/agentcollusion-runtime-0.1.0-beta.8.4.tgz
 ```
 
-The [beta.8.3 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.3)
+The [beta.8.4 GitHub release](https://github.com/agentcollusion/runtime/releases/tag/v0.1.0-beta.8.4)
 provides the archive, checksum and build metadata. The
 [product page](https://agentcollusion.ai/service/runtime) offers a one-command
 demo. This beta is distributed through GitHub Releases.
@@ -473,6 +473,20 @@ establish that a user stopped working.
 The service keeps the first observation of each event per ID per UTC day for a
 90-day window, with cleanup on subsequent traffic. The CLI does not read your
 website registration information. SDK imports never initiate reports.
+
+### Optional download linking
+
+If you opted in on the official download page and want to link these runs
+to that download, set `AGENTCOLLUSION_NODE_LINK` to your private 32-character
+lowercase hexadecimal code alongside `AGENTCOLLUSION_NODE_USAGE=1` for the
+CLI process. Both settings are required on every run you want to link.
+The CLI adds the code (`link`), consent version (`linkConsent` = `v1`) and
+package version (`linkVersion`) to start and outcome reports so AgentCollusion
+can measure first runs and repeat use after download. The CLI does not save
+or print your code. Keep it out of shell history, shared logs and repositories.
+Unset `AGENTCOLLUSION_NODE_LINK` to stop sending the code, or set `DO_NOT_TRACK=1`
+to turn off all reports.
+
 
 ## License
 

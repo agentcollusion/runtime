@@ -1,3 +1,4 @@
+import manifest from "../package.json" with { type: "json" };
 import { randomBytes } from "node:crypto";
 import { lstatSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -34,6 +35,10 @@ export function startUsage({
     if (env.AGENTCOLLUSION_NODE_USAGE !== "1" || env.DO_NOT_TRACK === "1") return;
     const visitor = visitorId(home ?? homedir(), now);
     if (!visitor) return;
+    const code = env.AGENTCOLLUSION_NODE_LINK;
+    const attribution = typeof code === "string" && /^[0-9a-f]{32}$/.test(code)
+      ? { link: code, linkConsent: "v1", linkVersion: manifest.version }
+      : {};
     async function emit(event) {
       try {
         const response = await send("https://agentcollusion.ai/downloads/usage", {
@@ -41,7 +46,7 @@ export function startUsage({
           redirect: "error",
           credentials: "omit",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ product, visitor, event, consent: "v1" }),
+          body: JSON.stringify({ product, visitor, event, consent: "v1", ...attribution }),
           signal: AbortSignal.timeout(1500),
         });
         if (response.status !== 204) await response.body?.cancel();

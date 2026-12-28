@@ -1,3 +1,20 @@
+# Runtime 0.1.0-beta.8.4
+
+CLI usage reporting stays off by default.
+
+### Optional download linking
+
+If you opted in on the official download page and want to link these runs
+to that download, set `AGENTCOLLUSION_NODE_LINK` to your private 32-character
+lowercase hexadecimal code alongside `AGENTCOLLUSION_NODE_USAGE=1` for the
+CLI process. Both settings are required on every run you want to link.
+The CLI adds the code (`link`), consent version (`linkConsent` = `v1`) and
+package version (`linkVersion`) to start and outcome reports so AgentCollusion
+can measure first runs and repeat use after download. The CLI does not save
+or print your code. Keep it out of shell history, shared logs and repositories.
+Unset `AGENTCOLLUSION_NODE_LINK` to stop sending the code, or set `DO_NOT_TRACK=1`
+to turn off all reports.
+
 # Runtime 0.1.0-beta.8.3
 
 Opted-in commands now wait for the start report before synchronous work can

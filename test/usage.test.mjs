@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startUsage } from "../src/usage.mjs";
@@ -69,7 +69,7 @@ test("CLI emits no values from input and preserves output on transport errors", 
       ],
       {
         env: {
-          ...process.env,
+          ...process.env, AGENTCOLLUSION_NODE_LINK: "",
           HOME: home,
           USERPROFILE: home,
           AGENTCOLLUSION_NODE_USAGE: opt,
@@ -129,9 +129,52 @@ test("CLI waits for the opt-in start request before running a command", (t) => {
     "--import", "data:text/javascript," + encodeURIComponent(preload),
     "bin/agentcollusion.mjs", "unknown-command"
   ], {
-    env: { ...process.env, HOME: home, USERPROFILE: home, AGENTCOLLUSION_NODE_USAGE: "1", DO_NOT_TRACK: "0" },
+    env: { ...process.env, AGENTCOLLUSION_NODE_LINK: "", HOME: home, USERPROFILE: home, AGENTCOLLUSION_NODE_USAGE: "1", DO_NOT_TRACK: "0" },
     cwd: fileURLToPath(new URL("../", import.meta.url)), encoding: "utf8", timeout: 20000
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /sent:start[\s\S]*ERROR:[\s\S]*sent:failure/);
+});
+
+test("linking requires independent opt-in, an exact code and the right product", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "usage-link-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const reports = [];
+  const send = async (url, { body }) => {
+    reports.push(JSON.parse(body));
+    return { status: 204 };
+  };
+  const link = "af".repeat(16);
+  const usage = { AGENTCOLLUSION_NODE_USAGE: "1" };
+  const linked = { ...usage, AGENTCOLLUSION_NODE_LINK: link };
+  const start = (env) => startUsage({ env, home, send });
+  assert.equal(start({ AGENTCOLLUSION_NODE_LINK: link }), undefined);
+  assert.equal(start({ ...linked, DO_NOT_TRACK: "1" }), undefined);
+  assert.equal(reports.length, 0);
+  assert.deepEqual(readdirSync(home), []);
+  for (const value of ["", link.slice(1), link + "a", link.toUpperCase(), link + "\n", "g".repeat(32)]) {
+    await start({ ...usage, AGENTCOLLUSION_NODE_LINK: value })(true);
+  }
+  await start({ ...usage, AGENTCOLLUSION_SCANNER_LINK: link })(true);
+  for (const body of reports) {
+    assert.deepEqual(Object.keys(body).sort(), ["consent", "event", "product", "visitor"]);
+  }
+  reports.length = 0;
+  await start(linked)(false);
+  assert.deepEqual(reports.map((b) => b.event), ["start", "failure"]);
+  const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url))).version;
+  for (const body of reports) {
+    assert.equal(body.link, link);
+    assert.equal(body.linkVersion, version);
+    assert.equal(body.linkConsent, "v1");
+  }
+  const visitor = reports[0].visitor;
+  assert.equal(readdirSync(home).length, 1);
+  assert.equal(readFileSync(join(home, readdirSync(home)[0]), "utf8"), visitor);
+  reports.length = 0;
+  await start(usage)(true);
+  for (const body of reports) {
+    assert.equal(body.visitor, visitor);
+    assert.deepEqual(Object.keys(body).sort(), ["consent", "event", "product", "visitor"]);
+  }
 });
